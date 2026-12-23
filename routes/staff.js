@@ -21,8 +21,6 @@ router.get('/', (req, res, next) => {
 });
 router.get('/flights', (req, res, next) => {
   // view my flights
-  req.body.begin = req.body.begin === '' ? '1970-01-01' : req.body.begin;
-  req.body.end = req.body.end === '' ? '2030-01-01' : req.body.end;
   connection.query(
     "select *\n" +
     "from flight\n" +

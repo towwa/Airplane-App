@@ -1,28 +1,33 @@
-var gulp = require('gulp');
-var browserSync = require('browser-sync');
-var nodemon = require('gulp-nodemon');
+const { series } = require('gulp');
+const browserSync = require('browser-sync');
+const nodemon = require('nodemon');
 
-gulp.task('default', ['browser-sync'], function () {
-});
-
-gulp.task('browser-sync', ['nodemon'], function() {
-    browserSync.init(null, {
-        proxy: "http://localhost:3000",
-        files: ["**/*.*"],
-        browser: "google chrome",
-        port: 3001,
-    });
-});
-
-gulp.task('nodemon', function (cb) {
-    nodemon({
-      script: './bin/www'
-    })
+function startServer(cb) {
+  let started = false;
+  nodemon({
+    script: './bin/www'
+  })
     .on('start', function () {
-      cb();
+      // fires again on every restart, but gulp only accepts one completion
+      if (!started) {
+        started = true;
+        cb();
+      }
     })
-    .on('error', function(err) {
-     // Make sure failure causes gulp to exit
-     throw err;
-   });
-});
+    .on('quit', function () {
+      process.exit();
+    });
+}
+
+function startBrowserSync(cb) {
+  browserSync.init({
+    proxy: 'http://localhost:3000',
+    files: ['**/*.*'],
+    ignore: ['node_modules'],
+    browser: 'google chrome',
+    port: 3001
+  }, cb);
+}
+
+exports.nodemon = startServer;
+exports.default = series(startServer, startBrowserSync);
