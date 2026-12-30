@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const passport = require('passport');
-const bcrypt = require('bcrypt');
 
 /* GET users listing. */
 router.get('/', (req, res, next) => {
@@ -19,9 +18,13 @@ router.post('/login',
     }
   ));
 
-router.get('/logout', (req, res) => {
-  req.logout();
-  res.redirect('/');
+router.get('/logout', (req, res, next) => {
+  req.logout((err) => {
+    if (err) {
+      return next(err);
+    }
+    res.redirect('/');
+  });
 });
 
 router.get('/profile', (req, res) => {

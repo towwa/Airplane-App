@@ -1,12 +1,10 @@
 const express = require('express');
 const path = require('path');
-const favicon = require('serve-favicon');
 const logger = require('morgan');
 const cookieParser = require('cookie-parser');
 const passport = require('passport');
 const LocalStrategy = require('passport-local').Strategy;
 const session = require('express-session');
-const bcrypt = require('bcrypt');
 
 const connection = require('./db'); // db connection and query file
 const loggedIn = require('./loggedIn');
@@ -82,7 +80,6 @@ passport.use(
           const newUserMysql = {
             id: username,
             type: req.body.logintype,
-            // password: bcrypt.hashSync(password, 3) // use the generateHash function in our user model
             password: md5(password)
           };
           const user = {}; // for insert
@@ -182,8 +179,6 @@ passport.use(
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'hbs');
 
-// uncomment after placing your favicon in /public
-//app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));

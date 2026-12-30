@@ -14,7 +14,7 @@ router.get('/', function (req, res, next) {
   // we do search results via query string
   // http://localhost:3000/?source_airport=JFK&dest_airport=PVG&date=2017-Aug-16
   // working query
-  if (!(Object.keys(req.query).length === 0 && req.query.constructor === Object)) {
+  if (Object.keys(req.query).length > 0) {
     // do search results here
     // not sure if we should write query here or make connection here.
     console.log(req.query);
@@ -44,9 +44,13 @@ router.get('/register', (req, res, next) => {
 router.get('/login', (req, res, next) => {
   res.render('login');
 });
-router.get('/logout', function (req, res) {
-  req.logout();
-  res.redirect('/');
+router.get('/logout', function (req, res, next) {
+  req.logout((err) => {
+    if (err) {
+      return next(err);
+    }
+    res.redirect('/');
+  });
 });
 router.post('/register', (req, res, next) => {
   // make db call to check no conflicting users
@@ -61,12 +65,13 @@ router.post('/register', (req, res, next) => {
     if (!user) {
       return res.render('register', {message: info.signupMessage});
     }
+    // passport regenerates the session on login, so read this first
+    const returnTo = req.session.returnTo || '/';
     req.login(user, (err) => {
       if (err) {
         throw err;
       }
-      res.redirect(req.session.returnTo || '/');
-      delete req.session.returnTo;
+      res.redirect(returnTo);
     });
 
   })(req, res, next);
@@ -83,12 +88,13 @@ router.post('/login', (req, res, next) => {
     if (!user) {
       return res.render('login', {message: info.loginMessage});
     }
+    // passport regenerates the session on login, so read this first
+    const returnTo = req.session.returnTo || '/';
     req.login(user, (err) => {
       if (err) {
         throw err;
       }
-      res.redirect(req.session.returnTo || '/');
-      delete req.session.returnTo;
+      res.redirect(returnTo);
     });
   })(req, res, next);
 });
